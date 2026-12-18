@@ -1,0 +1,169 @@
+{
+  "dataset": "IEEE PHM 2012 PRONOSTIA Bearing Dataset",
+  "total_bearings": 17,
+  "total_snapshots": 24889,
+  "train_bearings": 6,
+  "train_snapshots": 7534,
+  "test_bearings": 11,
+  "test_snapshots": 17355,
+  "n_features": 113,
+  "ensemble_weights": {
+    "hist_gbr": 0.2087,
+    "random_forest": 0.234,
+    "extra_trees": 0.2421,
+    "temporal_cnn_gru": 0.1599,
+    "res_mlp": 0.1553
+  },
+  "phm2012_test_set_ensemble": {
+    "hi_mae_pct": 15.9055,
+    "hi_rmse_pct": 20.4265,
+    "hi_r2": 0.4999,
+    "rul_mae_sec": 5129.95,
+    "rul_rmse_sec": 6488.01,
+    "rul_r2": 0.097,
+    "phm_trajectory_score": 0.2164,
+    "official_truncation_phm_score": 0.0894,
+    "stage_accuracy": 0.4424,
+    "stage_macro_f1": 0.3896,
+    "confusion_matrix": [
+      [
+        4082,
+        523,
+        124,
+        482
+      ],
+      [
+        784,
+        1021,
+        78,
+        3320
+      ],
+      [
+        419,
+        300,
+        321,
+        3293
+      ],
+      [
+        151,
+        132,
+        72,
+        2253
+      ]
+    ],
+    "stage_labels": [
+      "Healthy",
+      "Early Degradation",
+      "Moderate Fault",
+      "Critical Failure"
+    ]
+  },
+  "model_comparison": [
+    {
+      "model": "extra_trees",
+      "hi_mae_pct": 12.8454,
+      "hi_rmse_pct": 16.5976,
+      "hi_r2": 0.6698,
+      "rul_mae_sec": 4504.74,
+      "rul_rmse_sec": 5740.82,
+      "rul_r2": 0.293,
+      "phm_trajectory_score": 0.2574
+    },
+    {
+      "model": "random_forest",
+      "hi_mae_pct": 15.04,
+      "hi_rmse_pct": 18.7898,
+      "hi_r2": 0.5769,
+      "rul_mae_sec": 5028.21,
+      "rul_rmse_sec": 6271.16,
+      "rul_r2": 0.1563,
+      "phm_trajectory_score": 0.2155
+    },
+    {
+      "model": "hybrid_ensemble",
+      "hi_mae_pct": 15.9055,
+      "hi_rmse_pct": 20.4265,
+      "hi_r2": 0.4999,
+      "rul_mae_sec": 5129.95,
+      "rul_rmse_sec": 6488.01,
+      "rul_r2": 0.097,
+      "phm_trajectory_score": 0.2164
+    },
+    {
+      "model": "hist_gbr",
+      "hi_mae_pct": 17.3525,
+      "hi_rmse_pct": 21.6224,
+      "hi_r2": 0.4397,
+      "rul_mae_sec": 5593.41,
+      "rul_rmse_sec": 6910.31,
+      "rul_r2": -0.0244,
+      "phm_trajectory_score": 0.1807
+    },
+    {
+      "model": "res_mlp",
+      "hi_mae_pct": 21.155,
+      "hi_rmse_pct": 28.8971,
+      "hi_r2": -0.0008,
+      "rul_mae_sec": 5889.96,
+      "rul_rmse_sec": 7512.52,
+      "rul_r2": -0.2107,
+      "phm_trajectory_score": 0.1873
+    },
+    {
+      "model": "temporal_cnn_gru",
+      "hi_mae_pct": 22.3444,
+      "hi_rmse_pct": 29.9834,
+      "hi_r2": -0.0774,
+      "rul_mae_sec": 6085.69,
+      "rul_rmse_sec": 7682.6,
+      "rul_r2": -0.2662,
+      "phm_trajectory_score": 0.1553
+    }
+  ],
+  "group_cv_benchmark": {
+    "protocol": "5-Fold Bearing-Grouped Cross-Validation (All 17 PRONOSTIA Bearings)",
+    "n_bearings": 17,
+    "n_snapshots": 24889,
+    "hi_mae_pct": 10.3288,
+    "hi_rmse_pct": 15.2636,
+    "hi_r2": 0.7208,
+    "rul_mae_sec": 3997.36,
+    "rul_rmse_sec": 5143.7,
+    "rul_r2": 0.4545,
+    "phm_trajectory_score": 0.2548,
+    "stage_accuracy": 0.6306,
+    "stage_macro_f1": 0.6082,
+    "confusion_matrix": [
+      [
+        6423,
+        929,
+        86,
+        35
+      ],
+      [
+        1583,
+        4252,
+        761,
+        866
+      ],
+      [
+        476,
+        1671,
+        2079,
+        1987
+      ],
+      [
+        99,
+        372,
+        330,
+        2940
+      ]
+    ],
+    "stage_labels": [
+      "Healthy",
+      "Early Degradation",
+      "Moderate Fault",
+      "Critical Failure"
+    ]
+  }
+}
