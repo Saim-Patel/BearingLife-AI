@@ -61,13 +61,33 @@ class BearingLifePredictor:
             global_mean_life_sec=float(self.metadata["global_mean_life_sec"]),
         )
 
-        self.scaler = joblib.load(self.artifacts_dir / "scaler.joblib")
-        self.stage_classifier = joblib.load(self.artifacts_dir / "stage_classifier.joblib")
-        self.classical_models = {
-            name: joblib.load(self.artifacts_dir / f"{name}.joblib")
-            for name in ("hist_gbr", "random_forest", "extra_trees")
-            if (self.artifacts_dir / f"{name}.joblib").exists()
-        }
+        scaler_npz = self.artifacts_dir / "scaler_params.npz"
+        if scaler_npz.exists():
+            sp = np.load(scaler_npz)
+            self._scaler_center = sp["center"].astype(np.float64)
+            self._scaler_scale = np.where(sp["scale"] == 0.0, 1.0, sp["scale"]).astype(np.float64)
+            self.scaler = None
+        else:
+            self.scaler = joblib.load(self.artifacts_dir / "scaler.joblib")
+            self._scaler_center = None
+            self._scaler_scale = None
+
+        self.stage_classifier = None
+        stage_path = self.artifacts_dir / "stage_classifier.joblib"
+        if stage_path.exists():
+            try:
+                self.stage_classifier = joblib.load(stage_path)
+            except Exception:
+                self.stage_classifier = None
+
+        self.classical_models = {}
+        for name in ("hist_gbr", "random_forest", "extra_trees"):
+            m_path = self.artifacts_dir / f"{name}.joblib"
+            if m_path.exists():
+                try:
+                    self.classical_models[name] = joblib.load(m_path)
+                except Exception:
+                    pass
 
         input_dim = len(self.feature_columns)
         self.temporal_net: Optional[BearingTemporalNet] = None
@@ -91,7 +111,11 @@ class BearingLifePredictor:
         aligned = df.reindex(columns=self.feature_columns, fill_value=0.0)
         X = aligned.to_numpy(dtype=np.float64)
         X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
-        return np.clip(self.scaler.transform(X), -12.0, 12.0)
+        if self._scaler_center is not None and self._scaler_scale is not None:
+            X_scaled = (X - self._scaler_center) / self._scaler_scale
+        else:
+            X_scaled = self.scaler.transform(X)
+        return np.clip(X_scaled, -12.0, 12.0)
 
     def predict_feature_dataframe(self, df_features: pd.DataFrame) -> pd.DataFrame:
         """Run full ensemble prediction over a bearing trajectory feature DataFrame."""
@@ -140,8 +164,13 @@ class BearingLifePredictor:
         ens_hi = np.clip(pred_mat @ weights, 0.0, 1.0)
         ens_std = np.std(pred_mat, axis=1)
 
-        clf_probs = self.stage_classifier.predict_proba(X_scaled)
-        stage_probs = 0.65 * clf_probs + 0.35 * t_probs if t_probs is not None else clf_probs
+        if self.stage_classifier is not None:
+            clf_probs = self.stage_classifier.predict_proba(X_scaled)
+            stage_probs = 0.65 * clf_probs + 0.35 * t_probs if t_probs is not None else clf_probs
+        elif t_probs is not None:
+            stage_probs = t_probs
+        else:
+            stage_probs = np.full((len(df), 4), 0.25, dtype=np.float64)
         pred_stage = np.argmax(stage_probs, axis=1)
 
         pred_rul_sec = estimate_rul_seconds(
